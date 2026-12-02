@@ -33,7 +33,7 @@ Default origin is **downtown Pittsburgh** so the demo is consistent on GitHub Pa
 
 State machine: **Parked (full-screen vehicle viz) → Navigating (route set) → FSD Engaged → Arrived / Disengaged**.
 
-In Park the car is center-stage (UI v12 / Highland-like): light studio by default, small map card top-right, **Navigate** module lower-left, larger media strip in the dock. Drag the viz divider while driving to grow the visualization.
+In Park the car is center-stage (UI v12 / Highland-like): light studio by default, small map card top-right, media card lower-left on the stage, and **Navigate** lower-right. Drag the viz divider while driving to grow the visualization.
 
 ## Limitations (read this)
 
@@ -61,7 +61,7 @@ npm run preview
 
 Push to `main`. `.github/workflows/deploy.yml` builds the static site and deploys with `actions/deploy-pages`. Repo Pages source must be **GitHub Actions** (`build_type=workflow`).
 
-Pull requests run `.github/workflows/ci.yml` (`npm run typecheck`, `npm test`, and `npm run build`, plus a curl smoke of the production preview). Deploy stays on pushes to `main`.
+Pull requests and pushes to `main` run `.github/workflows/ci.yml` (`npm run typecheck`, `npm test`, and `npm run build`, plus a curl smoke of the production preview). Deploy also runs on pushes to `main`.
 
 No secrets are required for the default demo path.
 
@@ -86,7 +86,7 @@ Chrome uses **Montserrat** (OFL, self-hosted), a Gotham-like stand-in, not Tesla
 
 ## Fidelity / screenshot QA
 
-Public inventory, fair-use reference stills, and a Playwright harness live under [`docs/`](docs/FIDELITY.md). Other agents must update [`docs/qa/CHECKLIST.md`](docs/qa/CHECKLIST.md) when they change parked viz, FSD/map sync, or Controls.
+Public inventory, fair-use reference stills, and a Playwright harness live under [`docs/`](docs/FIDELITY.md). Agent checklist notes live in [`AGENTS.md`](AGENTS.md).
 
 ```bash
 npm run qa:install          # once: Playwright Chromium
