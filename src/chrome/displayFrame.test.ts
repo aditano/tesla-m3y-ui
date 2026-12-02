@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CENTER_DISPLAY_HEIGHT, CENTER_DISPLAY_WIDTH, centerDisplayFrame } from "./displayFrame";
+import {
+  CENTER_DISPLAY_HEIGHT,
+  CENTER_DISPLAY_WIDTH,
+  MIN_COMFORTABLE_SCALE,
+  centerDisplayFrame,
+  displayScale,
+  isSmallViewport,
+} from "./displayFrame";
 
 const RATIO = CENTER_DISPLAY_WIDTH / CENTER_DISPLAY_HEIGHT;
 
@@ -45,5 +52,28 @@ describe("center display frame", () => {
     expect(frame.width).toBeCloseTo(800, 6);
     expect(frame.left).toBeCloseTo(12, 6);
     expect(frame.top).toBeCloseTo(40 + (600 - frame.height) / 2, 6);
+  });
+});
+
+describe("small viewport notice threshold", () => {
+  it("flags phone portrait and phone landscape as too small", () => {
+    expect(isSmallViewport({ width: 390, height: 844 })).toBe(true);
+    expect(displayScale({ width: 390, height: 844 })).toBeLessThan(MIN_COMFORTABLE_SCALE);
+    expect(isSmallViewport({ width: 844, height: 390 })).toBe(true);
+  });
+
+  it("keeps large tablets in landscape and desktops above the threshold", () => {
+    expect(isSmallViewport({ width: 1024, height: 768 })).toBe(false);
+    expect(isSmallViewport({ width: 1440, height: 900 })).toBe(false);
+    expect(isSmallViewport({ width: 1920, height: 1200 })).toBe(false);
+    expect(displayScale({ width: CENTER_DISPLAY_WIDTH * MIN_COMFORTABLE_SCALE, height: CENTER_DISPLAY_HEIGHT * MIN_COMFORTABLE_SCALE })).toBe(
+      MIN_COMFORTABLE_SCALE,
+    );
+    expect(
+      isSmallViewport({
+        width: CENTER_DISPLAY_WIDTH * MIN_COMFORTABLE_SCALE,
+        height: CENTER_DISPLAY_HEIGHT * MIN_COMFORTABLE_SCALE,
+      }),
+    ).toBe(false);
   });
 });

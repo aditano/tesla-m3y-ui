@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 export const CENTER_DISPLAY_WIDTH = 1920;
 export const CENTER_DISPLAY_HEIGHT = 1200;
 
+/**
+ * Below this uniform scale the 1920×1200 chrome is too small to use.
+ * Roughly half size (960×600): large tablets in landscape stay above it;
+ * phone portrait and phone landscape fall below.
+ */
+export const MIN_COMFORTABLE_SCALE = 0.5;
+
 export interface ViewportBox {
   width: number;
   height: number;
@@ -19,6 +26,18 @@ export interface CenterDisplayFrame {
   top: number;
 }
 
+/** Uniform fit scale for the center display inside a viewport. */
+export function displayScale(viewport: ViewportBox): number {
+  const vw = viewport.width;
+  const vh = viewport.height;
+  return vw > 0 && vh > 0 ? Math.min(vw / CENTER_DISPLAY_WIDTH, vh / CENTER_DISPLAY_HEIGHT) : 1;
+}
+
+/** True when the fitted display would be too small for comfortable use. */
+export function isSmallViewport(viewport: ViewportBox): boolean {
+  return displayScale(viewport) < MIN_COMFORTABLE_SCALE;
+}
+
 /**
  * Largest 1920×1200 frame that fits in the viewport. The layout size stays
  * 1920×1200; `scale` is the uniform fit, and `width`/`height` are the fitted box.
@@ -26,7 +45,7 @@ export interface CenterDisplayFrame {
 export function centerDisplayFrame(viewport: ViewportBox): CenterDisplayFrame {
   const vw = viewport.width;
   const vh = viewport.height;
-  const scale = vw > 0 && vh > 0 ? Math.min(vw / CENTER_DISPLAY_WIDTH, vh / CENTER_DISPLAY_HEIGHT) : 1;
+  const scale = displayScale(viewport);
   const width = CENTER_DISPLAY_WIDTH * scale;
   const height = CENTER_DISPLAY_HEIGHT * scale;
   const offsetLeft = viewport.offsetLeft ?? 0;

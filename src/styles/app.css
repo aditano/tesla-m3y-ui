@@ -2792,6 +2792,53 @@ button {
   white-space: nowrap;
 }
 
+/* Full-viewport notice: kept outside the scaled bezel so phones can read it. */
+.viewport-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  background: rgba(5, 5, 5, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.viewport-notice-card {
+  width: min(420px, 100%);
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 22px 20px 18px;
+  color: #eee;
+  text-align: left;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.viewport-notice-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--ls-ui);
+  color: #f3f3f3;
+}
+
+.viewport-notice-card p {
+  margin: 0 0 18px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #c8c8c8;
+}
+
+.viewport-notice-card button {
+  background: var(--blue);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
 .busy,
 .error-chip {
   font-size: 12px;
