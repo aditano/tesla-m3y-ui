@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { HOTSPOT_PINS, hotspotPin } from "./hotspots";
+import {
+  FRUNK_CALLOUT_FACING_MIN,
+  HOTSPOT_PINS,
+  hotspotCalloutVisible,
+  hotspotPin,
+} from "./hotspots";
+import { PARKED_STUDIO } from "./parkedStudio";
 
 describe("HOTSPOT_PINS", () => {
-  it("pins FRUNK above the forward hood and CHARGE on the driver door", () => {
-    const frunk = hotspotPin("frunk").position;
-    expect(frunk[1]).toBeGreaterThan(1.4);
-    expect(frunk[2]).toBeGreaterThan(1.3);
+  it("pins FRUNK on the hood centerline and CHARGE on the driver door", () => {
+    expect(hotspotPin("frunk").position[0]).toBe(0);
+    expect(hotspotPin("frunk").position[2]).toBeGreaterThan(1.5);
+    expect(hotspotPin("frunk").position[1]).toBeLessThan(1.2);
     // fitHighland yaws the mesh by π, so driver (charge port) is +X in Model3 space.
     expect(hotspotPin("charge").position[0]).toBeGreaterThan(0.8);
   });
@@ -19,13 +25,22 @@ describe("HOTSPOT_PINS", () => {
     expect(y).toBeLessThan(1.02);
   });
 
-  it("keeps FRUNK forward of the cabin so the leader is not a rear-glass stack", () => {
-    const [, , z] = hotspotPin("frunk").position;
-    expect(z).toBeGreaterThan(1.3);
-    expect(z).toBeLessThan(2.0);
-  });
-
   it("exports one pin per Open card", () => {
     expect(HOTSPOT_PINS.map((p) => p.kicker)).toEqual(["FRUNK", "TRUNK", "CHARGE"]);
+  });
+});
+
+describe("hotspotCalloutVisible", () => {
+  it("hides FRUNK from the default parked rear camera and keeps TRUNK and CHARGE", () => {
+    const cam = PARKED_STUDIO.camera.position;
+    const yaw = PARKED_STUDIO.car.rotationY;
+    expect(hotspotCalloutVisible("frunk", cam, yaw)).toBe(false);
+    expect(hotspotCalloutVisible("trunk", cam, yaw)).toBe(true);
+    expect(hotspotCalloutVisible("charge", cam, yaw)).toBe(true);
+  });
+
+  it("shows FRUNK once the camera faces the nose", () => {
+    expect(hotspotCalloutVisible("frunk", [0.2, 2.2, 7.5], 0)).toBe(true);
+    expect(FRUNK_CALLOUT_FACING_MIN).toBeGreaterThan(0);
   });
 });
