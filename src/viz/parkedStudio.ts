@@ -19,8 +19,9 @@ const LIGHT_STUDIO = {
   envIntensity: 1.05,
   camera: {
     fov: 28,
-    position: [2.95, 2.42, -6.85] as const,
-    target: [0.08, 0.62, 0.12] as const,
+    // Slightly more lateral and elevated so hood pins do not stack on the rear glass.
+    position: [3.45, 2.55, -6.55] as const,
+    target: [0.05, 0.58, 0.05] as const,
     near: 0.12,
     far: 80,
     minDistance: 5.4,
@@ -30,7 +31,7 @@ const LIGHT_STUDIO = {
   },
   car: {
     position: [0, 0, 0] as const,
-    rotationY: -0.72,
+    rotationY: -0.92,
     scale: 0.96,
   },
   shadow: {
