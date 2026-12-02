@@ -1,35 +1,39 @@
 # Tesla Model 3/Y Center Display (fan recreation)
 
-Educational browser recreation of the Tesla Model 3 / Model Y **center touchscreen** (UI v12 / Highland-like dark theme): map, navigation, and a simulated Autopilot / Full Self-Driving visualization.
+Educational browser recreation of the Tesla Model 3 / Model Y center touchscreen (UI v12 / Highland-like). Default parked view is a light studio with a light map. Dark appearance is available from Controls. Navigation uses real OSRM routes on OpenStreetMap roads. The Autopilot / Full Self-Driving drive visualization is simulated.
 
 **Not affiliated with Tesla, Inc.** Tesla, Model 3, Model Y, Autopilot, and Full Self-Driving are trademarks of Tesla, Inc. This project is an independent fan / educational recreation. It does **not** use Tesla firmware, vehicle dumps, proprietary fonts, or proprietary map tiles.
 
 Live demo (GitHub Pages): **https://aditano.github.io/tesla-m3y-ui/**
 
+![Parked light studio with Highland Model 3](docs/readme/parked-studio.png)
+
+![Simulated FSD occupancy drive view](docs/readme/fsd-drive.png)
+
 ## What you can do
 
 1. Search a real street address or place (OpenStreetMap Nominatim, Photon fallback).
-2. See a Tesla-like dark map with a blue route, ETA, and turn list (OSRM on OSM roads).
+2. See a Tesla-like map with a blue route, ETA, and turn list from public OSRM on OSM roads.
 3. Press **Start Full Self-Driving**.
-4. Watch the car drive along the real road network while a 3D-ish visualization updates.
+4. Watch the car drive along the real road network while a simulated 3D visualization updates.
 5. Click the chrome: map pan / zoom / rotate / heading-up, drag the viz divider to expand, Controls overlay, climate / media dock, PRND strip, status bar, cancel / end FSD.
 
-Default origin is **downtown Pittsburgh** so the demo is consistent on GitHub Pages. Home / Work / Villanova shortcuts are on the Navigate sheet. Click the map (when idle) or the locate control to set a new origin; the site does not auto-jump to browser geolocation.
+Default origin is **downtown Pittsburgh** so the demo is consistent on GitHub Pages. Home / Work / Villanova shortcuts are on the Navigate sheet. Click the map (when idle) or the locate control to set a new origin. The site does not auto-jump to browser geolocation.
 
 ## How it works
 
 | Piece | Implementation |
 | --- | --- |
 | UI | Vite + React + TypeScript. Original CSS / SVG / Three.js art. |
-| Map | [MapLibre GL](https://maplibre.org/) + [OpenFreeMap](https://openfreemap.org/) dark vector tiles (OSM data, no API key). |
-| Geocoding | [Nominatim](https://nominatim.org/) with debounce + cache; [Photon](https://photon.komoot.io/) fallback. |
-| Routing | Public [OSRM](https://project-osrm.org/) car profile (`router.project-osrm.org`, then `routing.openstreetmap.de`). |
-| Drive sim | Ego pose interpolates the routed polyline at a believable speed (step speed limits / turn slowing). |
-| Visualization | Three.js + React Three Fiber. 2024 Model 3 Highland GLB (CC BY 4.0), studio IBL, and a dark occupancy-style driving view. |
+| Map | [MapLibre GL](https://maplibre.org/) + [OpenFreeMap](https://openfreemap.org/) vector tiles (OSM data, no API key). Parked inset uses the light Positron style. Driving chrome can retint the dark style. |
+| Geocoding | [Nominatim](https://nominatim.org/) with debounce + cache. [Photon](https://photon.komoot.io/) fallback. |
+| Routing | Public [OSRM](https://project-osrm.org/) car profile (`router.project-osrm.org`, then `routing.openstreetmap.de`). Real roads, not a fake path. |
+| Drive sim | Ego pose interpolates the routed polyline at a believable speed (step speed limits / turn slowing). This part is simulated. |
+| Visualization | Three.js + React Three Fiber. 2024 Model 3 Highland GLB (CC BY 4.0), studio IBL, and a dark occupancy-style driving view. FSD visualization is simulated. |
 
 State machine: **Parked (full-screen vehicle viz) → Navigating (route set) → FSD Engaged → Arrived / Disengaged**.
 
-In Park the car is center-stage (UI v12 / Highland-like): small map card top-right, **Navigate** module lower-left, larger media strip in the dock. Drag the viz divider while driving to grow the visualization.
+In Park the car is center-stage (UI v12 / Highland-like): light studio by default, small map card top-right, **Navigate** module lower-left, larger media strip in the dock. Drag the viz divider while driving to grow the visualization.
 
 ## Limitations (read this)
 
@@ -70,7 +74,7 @@ No secrets are required for the default demo path.
 - 3D Model 3: 2024 Highland by [RBLXSupercars](https://sketchfab.com/RBLXSupercars), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), copied from [tesla-studio](https://github.com/aditano/tesla-studio). See [LICENSE-3D.md](LICENSE-3D.md) and [public/models/highland/CREDITS.md](public/models/highland/CREDITS.md).
 - UI type: [Montserrat](https://fonts.google.com/specimen/Montserrat) (OFL), a Gotham-like stand-in. Not Tesla’s proprietary font.
 
-Layout is informed by publicly documented Tesla owner-manual behavior — status bar, map always present in Park, visualization expand, Controls overlay with Search, dock climate/media, PRND — and public UI v12 notes (NotATeslaApp parked viz: centered 3D vehicle, map snippet, Navigate To, media strip). Sources used for information architecture only (no copyrighted manual text is reproduced here):
+Layout is informed by publicly documented Tesla owner-manual behavior (status bar, map always present in Park, visualization expand, Controls overlay with Search, dock climate/media, PRND) and public UI v12 notes (NotATeslaApp parked viz: centered 3D vehicle, map snippet, Navigate To, media strip). Sources used for information architecture only (no copyrighted manual text is reproduced here):
 
 - [Touchscreen](https://www.tesla.com/ownersmanual/model3/en_us/GUID-518C51C1-E9AC-4A68-AE12-07F4FF8C881E.html)
 - [Operating Climate Controls](https://www.tesla.com/ownersmanual/model3/en_us/GUID-4F3599A1-20D9-4A49-B4A0-5261F957C096.html)
@@ -78,7 +82,7 @@ Layout is informed by publicly documented Tesla owner-manual behavior — status
 - [Media](https://www.tesla.com/ownersmanual/model3/en_us/GUID-7A85FB6B-9DF6-4C55-A2F9-793207E48E9D.html)
 - [Lights](https://www.tesla.com/ownersmanual/model3/en_us/GUID-1C209641-AA23-47AC-B0D1-3FE3779CF222.html)
 
-Chrome uses **Montserrat** (OFL, self-hosted), a Gotham-like stand-in, not Tesla’s vehicle typeface. Existing open demos were used for inspiration only; this tree is original CSS / SVG aside from the attributed CC model. Light and dark appearance both drive the parked studio. The driving view is a dark occupancy-style render (lane lines, blue path, gray and white vehicles) rather than a city diorama.
+Chrome uses **Montserrat** (OFL, self-hosted), a Gotham-like stand-in, not Tesla’s vehicle typeface. Existing open demos were used for inspiration only. This tree is original CSS / SVG aside from the attributed CC model. Light studio and light parked map are the live default. Dark appearance is optional from Controls. The driving view is a dark occupancy-style render (lane lines, blue path, gray and white vehicles) rather than a city diorama.
 
 ## Fidelity / screenshot QA
 
