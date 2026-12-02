@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLE, MAP_STYLE_PARKED } from "../geo/constants";
 import { indexFor, splitAtMeters } from "../geo/polyline";
 import { ROUTE_AHEAD_COLOR, ROUTE_TRAVELED_COLOR, traveledPaintDue } from "./routePaint";
+import { guardNullableStyleProps } from "./styleGuards";
 import { sliceLine, TRAFFIC_COLORS, trafficAhead } from "../geo/traffic";
 import { useVehicle } from "../state/store";
 import { NavSearch } from "../chrome/NavSearch";
@@ -247,9 +248,12 @@ export function TeslaMap({ compact = false, bare = false }: { compact?: boolean;
     if (!host.current || mapRef.current) return;
     const start = useVehicle.getState();
     const boot = trackingView(start, 14.2);
+    const styleUrl = compact ? MAP_STYLE_PARKED : MAP_STYLE;
     const map = new maplibregl.Map({
       container: host.current,
-      style: compact ? MAP_STYLE_PARKED : MAP_STYLE,
+      // Empty shell first. OpenFreeMap is applied through setStyle so
+      // transformStyle can guard null numeric feature props before commit.
+      style: { version: 8, sources: {}, layers: [] },
       center: boot.center,
       zoom: boot.zoom,
       pitch: boot.pitch,
@@ -262,6 +266,9 @@ export function TeslaMap({ compact = false, bare = false }: { compact?: boolean;
         preserveDrawingBuffer: useVehicle.getState().qa.frozen,
         failIfMajorPerformanceCaveat: false,
       },
+    });
+    map.setStyle(styleUrl, {
+      transformStyle: (_prev, next) => guardNullableStyleProps(next),
     });
     const el = document.createElement("div");
     el.innerHTML = carSvg();
@@ -278,7 +285,8 @@ export function TeslaMap({ compact = false, bare = false }: { compact?: boolean;
         map.jumpTo(trackingView(s, map.getZoom()));
       }
     };
-    map.on("load", onReady);
+    // First load is the empty shell. Real OpenFreeMap style fires style.load after transformStyle.
+    map.on("style.load", onReady);
     map.once("idle", () => {
       window.dispatchEvent(new Event("tesla-qa-map-idle"));
     });
