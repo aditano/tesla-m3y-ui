@@ -147,6 +147,7 @@ const ui: UiState = {
   tracking: true,
   pinDrop: null,
   disclaimerDismissed: false,
+  smallViewportDismissed: false,
   driverProfile: "Anthony",
 };
 

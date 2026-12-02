@@ -235,6 +235,7 @@ function closedUi(overrides: Partial<UiState> = {}): UiState {
     tracking: true,
     pinDrop: null,
     disclaimerDismissed: true,
+    smallViewportDismissed: true,
     driverProfile: "Anthony",
     ...overrides,
   };

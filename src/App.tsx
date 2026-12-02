@@ -1,5 +1,11 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
-import { CENTER_DISPLAY_HEIGHT, CENTER_DISPLAY_WIDTH, useCenterDisplayFrame } from "./chrome/displayFrame";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  CENTER_DISPLAY_HEIGHT,
+  CENTER_DISPLAY_WIDTH,
+  isSmallViewport,
+  readViewport,
+  useCenterDisplayFrame,
+} from "./chrome/displayFrame";
 import { VIZ_RATIO_MAX, VIZ_RATIO_MIN, WORK_PLACE } from "./geo/constants";
 import { indexFor, interpolate } from "./geo/polyline";
 import { useVehicle } from "./state/store";
@@ -114,6 +120,54 @@ function Disclaimer() {
   );
 }
 
+/**
+ * Full-viewport overlay when the scaled 1920×1200 display would be too small.
+ * Lives outside `.bezel` so the message stays readable on phones.
+ */
+function SmallViewportNotice() {
+  const dismissed = useVehicle((s) => s.ui.smallViewportDismissed);
+  const patchUi = useVehicle((s) => s.patchUi);
+  const [small, setSmall] = useState(() => isSmallViewport(readViewport()));
+
+  useEffect(() => {
+    const apply = () => setSmall(isSmallViewport(readViewport()));
+    apply();
+    window.addEventListener("resize", apply);
+    window.visualViewport?.addEventListener("resize", apply);
+    return () => {
+      window.removeEventListener("resize", apply);
+      window.visualViewport?.removeEventListener("resize", apply);
+    };
+  }, []);
+
+  if (!small || dismissed) return null;
+
+  return (
+    <div
+      className="viewport-notice"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="viewport-notice-title"
+      aria-describedby="viewport-notice-body"
+    >
+      <div className="viewport-notice-card">
+        <h2 id="viewport-notice-title">Best on a larger screen</h2>
+        <p id="viewport-notice-body">
+          This fan recreation is designed for a desktop, laptop, or large tablet in landscape. On a
+          narrow phone screen the center display shrinks too far to use comfortably.
+        </p>
+        <button
+          type="button"
+          aria-label="Continue anyway on this screen size"
+          onClick={() => patchUi({ smallViewportDismissed: true })}
+        >
+          Continue anyway
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function QaReady() {
   const scene = useVehicle((s) => s.qa.scene);
   useEffect(() => {
@@ -146,7 +200,7 @@ function DemoBoot() {
     const at = Number(q.get("at") || "0");
     void (async () => {
       const api = useVehicle.getState();
-      api.patchUi({ disclaimerDismissed: true });
+      api.patchUi({ disclaimerDismissed: true, smallViewportDismissed: true });
       await api.navigateTo(WORK_PLACE);
       api.startFsd();
       if (!(at > 0)) return;
@@ -193,6 +247,7 @@ export default function App() {
       style={{ ["--viz-ratio" as string]: String(vizRatio) }}
     >
       <QaReady />
+      <SmallViewportNotice />
       <div className="display-frame" style={{ width: frame.width, height: frame.height, left: frame.left, top: frame.top }}>
       <div
         className={`bezel ${parked ? "parked" : "driving"} ${rear ? "rear" : ""}`}

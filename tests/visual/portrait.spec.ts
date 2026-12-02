@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import path from "node:path";
+import fs from "node:fs";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
 
 type LayoutReport = {
   scrollW: number;
@@ -101,11 +105,32 @@ async function expectCenterAspect(page: Page) {
   expect(fillsWidth || fillsHeight).toBe(true);
 }
 
-test("portrait 390 keeps the 1920×1200 display, charge, navigate, volume, and the disclaimer on screen", async ({ page }) => {
+async function dismissViewportNotice(page: Page) {
+  const notice = page.getByRole("dialog", { name: "Best on a larger screen" });
+  if (await notice.count()) {
+    await notice.getByRole("button", { name: /Continue anyway/i }).click();
+    await expect(notice).toHaveCount(0);
+  }
+}
+
+test("phone 390 shows the small-viewport notice and can continue anyway", async ({ page }) => {
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tesla-m3y-ui/", { waitUntil: "domcontentloaded" });
+
+  const notice = page.getByRole("dialog", { name: "Best on a larger screen" });
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText(/desktop, laptop, or large tablet in landscape/i);
+  await expect(notice.getByRole("button", { name: /Continue anyway/i })).toBeVisible();
+  await page.screenshot({ path: path.join(ARTIFACTS, "viewport-notice-390.png"), fullPage: true });
+
+  await notice.getByRole("button", { name: /Continue anyway/i }).click();
+  await expect(notice).toHaveCount(0);
+
   await page.locator(".bottom-dock").waitFor();
   await expectCenterAspect(page);
+  await expect(page.getByRole("button", { name: "Dismiss disclaimer" })).toBeVisible();
+  await expect(page.locator(".disclaimer")).toContainText(/Not affiliated with Tesla/i);
 
   const parked = await layoutReport(page);
   expect(parked.scrollW).toBeLessThanOrEqual(parked.clientW + 1);
@@ -113,7 +138,6 @@ test("portrait 390 keeps the 1920×1200 display, charge, navigate, volume, and t
   expect(parked.dockOverlap).toBe(false);
   expect(parked.disclaimerFits).toBe(true);
   expect(parked.hotspots).toBe("none");
-  // Pinned app icons were removed from the dock (touchscreen PDF p.8: Car + All Apps only).
   expect(parked.myApps).toBe("absent");
   expect(Math.abs(parked.climateY - parked.volumeY)).toBeLessThan(12);
 
@@ -123,7 +147,6 @@ test("portrait 390 keeps the 1920×1200 display, charge, navigate, volume, and t
   await expect(charge).toHaveText(/Close/);
   await expect(page.getByPlaceholder("Navigate")).toBeVisible();
   await expect(page.getByRole("slider", { name: "Volume" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "OK" })).toBeVisible();
 
   await page.evaluate(() => {
     document.querySelector<HTMLButtonElement>(".drive-strip button.gear.auto.d")?.click();
@@ -138,10 +161,15 @@ test("portrait 390 keeps the 1920×1200 display, charge, navigate, volume, and t
   expect(map!.x + map!.width).toBeLessThanOrEqual(driving.clientW + 1);
 });
 
-test("landscape and desktop keep the single-row dock", async ({ page }) => {
+test("landscape and desktop keep the single-row dock and skip the viewport notice", async ({ page }) => {
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/tesla-m3y-ui/", { waitUntil: "domcontentloaded" });
   await page.locator(".bottom-dock").waitFor();
+
+  await expect(page.getByRole("dialog", { name: "Best on a larger screen" })).toHaveCount(0);
+  await expect(page.locator(".disclaimer")).toContainText(/Not affiliated with Tesla/i);
+  await page.screenshot({ path: path.join(ARTIFACTS, "viewport-desktop-1440.png"), fullPage: true });
 
   await expectCenterAspect(page);
   const desktop = await layoutReport(page);
@@ -152,6 +180,9 @@ test("landscape and desktop keep the single-row dock", async ({ page }) => {
 
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(50);
+  const notice = page.getByRole("dialog", { name: "Best on a larger screen" });
+  await expect(notice).toBeVisible();
+  await dismissViewportNotice(page);
   await expectCenterAspect(page);
   const landscape = await layoutReport(page);
   expect(landscape.scrollW).toBeLessThanOrEqual(landscape.clientW + 1);
@@ -161,6 +192,7 @@ test("landscape and desktop keep the single-row dock", async ({ page }) => {
 
   await page.setViewportSize({ width: 1920, height: 1200 });
   await page.waitForTimeout(50);
+  await expect(page.getByRole("dialog", { name: "Best on a larger screen" })).toHaveCount(0);
   await expectCenterAspect(page);
   const exact = await page.locator(".bezel").boundingBox();
   expect(exact?.width).toBeGreaterThan(1910);

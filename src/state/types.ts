@@ -230,6 +230,8 @@ export interface UiState {
   tracking: boolean;
   pinDrop: Place | null;
   disclaimerDismissed: boolean;
+  /** User chose to use the UI on a viewport below the comfortable scale. */
+  smallViewportDismissed: boolean;
   driverProfile: string;
 }
 

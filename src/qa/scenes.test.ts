@@ -38,6 +38,7 @@ describe("QA scenes", () => {
       expect(snap.qa.frozen).toBe(true);
       expect(snap.qa.scene).toBe(id);
       expect(snap.ui.disclaimerDismissed).toBe(true);
+      expect(snap.ui.smallViewportDismissed).toBe(true);
       expect(snap.qa.clock).toBe("4:20 PM");
     }
   });
