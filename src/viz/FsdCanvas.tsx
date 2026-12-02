@@ -386,6 +386,9 @@ export function FsdCanvas() {
     <>
       <Canvas
         dpr={[1, 1.6]}
+        // The bezel is CSS-scaled. offsetSize keeps the GL buffer on layout
+        // pixels so the studio fills the pane instead of a scaled top-left box.
+        resize={{ offsetSize: true }}
         gl={{
           antialias: true,
           preserveDrawingBuffer: frozen,
